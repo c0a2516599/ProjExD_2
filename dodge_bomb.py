@@ -33,7 +33,7 @@ def gameover(screen: pg.Surface) -> None:
     """
     引数：画面Surface
     戻り値：なし
-    ゲームオーバー画面を表示する
+    ゲームオーバー画面の表示
     """
     gameover_img = pg.Surface((WIDTH, HEIGHT))
     pg.draw.rect(gameover_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))  # 画面全体の黒い四角
@@ -54,6 +54,23 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()  #画面を更新する
     time.sleep(5)  # プログラムの実行を5秒停止
 
+
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    引数：なし
+    戻り値：爆弾Surfaceのリストbb_imgsと加速度リストbb_accs
+    10段階程度の大きさを変えた爆弾Surfaceのリストと加速度のリスト
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  # 半径10*rの赤い円
+        bb_img.set_colorkey((0, 0, 0))  # 四隅の黒を透過
+        bb_imgs.append(bb_img)  # 爆弾Surfaceリストに追加
+    bb_accs = [a for a in range(1, 11)]  # 加速度のリスト作成
+    return bb_imgs, bb_accs
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -69,12 +86,19 @@ def main():
     bb_rct.centery = random.randint(0, HEIGHT)  # 爆弾の初期座標
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
+    bb_imgs, bb_accs = init_bb_imgs()  # 爆弾Surfaceと加速度のリスト
     tmr = 0
 
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
+
+        avx = vx*bb_accs[min(tmr//500, 9)]  # 時間に応じて横方向の移動速度上昇
+        avy = vy*bb_accs[min(tmr//500, 9)]  # 時間に応じて縦方向の移動速度上昇
+        bb_img = bb_imgs[min(tmr//500, 9)]  # 時間に応じて画像拡大
+        bb_rct.width = bb_img.get_rect().width  # width属性を更新する
+        bb_rct.height = bb_img.get_rect().height  # height属性を更新する
 
         if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾がぶつかったら
             gameover(screen)
@@ -99,7 +123,7 @@ def main():
         if check_bound(kk_rct) != (True, True):  # 横か縦のどちらかがはみ出していたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)  # 爆弾の移動
+        bb_rct.move_ip(avx, avy)  # 爆弾の移動
         yoko, tate = check_bound(bb_rct)  # 横縦受け取り
         if not yoko:  # 横方向にはみ出ていたら
             vx *= -1  # vxの符号を反転
