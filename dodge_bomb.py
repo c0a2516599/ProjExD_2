@@ -71,6 +71,28 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     return bb_imgs, bb_accs
 
 
+def init_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    引数：なし
+    戻り値：移動量タプルをキー、こうかとんのSurfaceを値とする辞書
+    移動方向に応じたこうかとんの画像を作成する
+    """
+    kk_img = pg.image.load("fig/3.png")
+    kk_img_r = pg.transform.flip(kk_img, True, False)
+    kk_dict = {
+        ( 0,  0): pg.transform.rotozoom(kk_img, 0, 0.9),  # キー押下なし
+        (+5,  0): pg.transform.rotozoom(kk_img_r, 0, 0.9),  # 右
+        (+5, -5): pg.transform.rotozoom(kk_img_r, 45, 0.9),  # 右上
+        ( 0, -5): pg.transform.rotozoom(kk_img, -90, 0.9),  # 上
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),  # 左上
+        (-5,  0): pg.transform.rotozoom(kk_img, 0, 0.9),  # 左
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),  # 左下
+        ( 0, +5): pg.transform.rotozoom(kk_img_r, -90, 0.9),  # 下
+        (+5, +5): pg.transform.rotozoom(kk_img_r, -45, 0.9)   # 右下
+    }
+    return kk_dict
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -87,6 +109,7 @@ def main():
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     bb_imgs, bb_accs = init_bb_imgs()  # 爆弾Surfaceと加速度のリスト
+    kk_imgs = init_kk_imgs()  # 移動方向に応じたこうかとんの画像リスト
     tmr = 0
 
     while True:
@@ -119,6 +142,7 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
+        kk_img = kk_imgs[tuple(sum_mv)]  # 方向に応じた画像変更
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):  # 横か縦のどちらかがはみ出していたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
