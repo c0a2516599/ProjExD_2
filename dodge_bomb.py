@@ -38,8 +38,8 @@ def gameover(screen: pg.Surface) -> None:
     gameover_img = pg.Surface((WIDTH, HEIGHT))
     pg.draw.rect(gameover_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))  # 画面全体の黒い四角
     gameover_img.set_alpha(200)  # 透明にする
-    fonto = pg.font.Font(None, 70)  # フォントサイズを設定
-    txt = fonto.render("Game Over", True, (255, 255, 255))  # 白字でGameoverと書かれたインスタンスを生成
+    font = pg.font.Font(None, 70)  # フォントサイズを設定
+    txt = font.render("Game Over", True, (255, 255, 255))  # 白字でGameoverと書かれたインスタンスを生成
     txt_rct = txt.get_rect()  # テキストのrectを取得
     txt_rct.center = WIDTH/2, HEIGHT/2  # 中心座標を設定
     gameover_img.blit(txt, txt_rct)  # 文字の描画
